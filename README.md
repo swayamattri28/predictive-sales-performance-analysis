@@ -168,4 +168,40 @@ This repository focuses on retail sales analytics, profitability analysis, dimen
 
 ### 4. Profit Forecast
 ![Profit Forecast](screenshots/Profit%20Forecast.png)
+
+
+## Notebook Output Visualisations
+
+### Exploratory Data Analysis
+
+**Monthly Sales Trend**
+
+![Monthly Sales Trend](notebook-output-screenshots/eda_monthly_trend.png)
+
+**Category Analysis**
+
+![Category Analysis](notebook-output-screenshots/eda_category_bar.png)
+
+**Sales Distribution**
+
+![Sales Distribution](notebook-output-screenshots/eda_distribution.png)
+
+**Correlation Analysis**
+
+![Correlation Analysis](notebook-output-screenshots/eda_correlation.png)
+
+### Model Evaluation
+
+**Actual vs Predicted Sales**
+
+![Actual vs Predicted Sales](notebook-output-screenshots/actual_vs_predicted_sales.png)
+
+**Actual vs Predicted Profit**
+
+![Actual vs Predicted Profit](notebook-output-screenshots/actual_vs_predicted_profit.png)
+
+**Feature Importance**
+
+![Feature Importance](notebook-output-screenshots/feature_importance.png)
+
 **Author:** Swayam
