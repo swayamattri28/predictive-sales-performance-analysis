@@ -1,0 +1,41 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Jupyter generated outputs
+*.log
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*recovery-codes*
+*credentials*
+
+# Local data and generated outputs
+data/raw/
+data/processed/
+*.xlsx
+*.csv
+
+# Generated model and analysis files
+*.pkl
+*.joblib
+*.h5
+*.png
+*.jpg
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
