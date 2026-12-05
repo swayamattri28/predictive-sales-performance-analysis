@@ -1,33 +1,9 @@
--- ============================================================
--- FILE 04 of 13: 03_create_tables.sql
--- DEPENDS ON: File 02 (schemas), File 03 (staging.raw_orders loaded)
--- RUN ORDER: File 4 of 13
--- ESTIMATED TIME: 2 minutes
--- PURPOSE: Build the analytics star schema (5 tables) + ml_forecast_output
--- RE-RUN SAFE: Yes (DROP fact first, then dims; computed cols are PERSISTED)
--- ============================================================
 
--- [PRE-RUN CHECKLIST]
---   [ ] staging.raw_orders has 9994 rows (verify with SELECT COUNT(*))
---   [ ] You are connected to RetailDW
---   [ ] No active queries holding locks on analytics.* tables
-
--- [TRIPLE VERIFICATION]
--- VERIFICATION 1 (Logic): Star schema with 4 dim tables + 1 fact table.
---   profit_margin computed column uses CASE to guard zero division.
---   sales_after_discount computed column applies discount correctly.
---   ml_forecast_output table holds Python's predictions.
--- VERIFICATION 2 (Syntax): IDENTITY(1,1) on every surrogate PK. FOREIGN KEY
---   syntax verified. PERSISTED keyword on computed columns is valid in
---   SQL Server 2022. DROP order: fact first (it references dims) → dims.
--- VERIFICATION 3 (Dependencies): All FK references point to dim tables
---   created earlier in this same script. dim_date.date_key is INT
---   YYYYMMDD, matching what the ETL in File 05 will insert.
 
 USE RetailDW;
 GO
 
--- ── DROP EXISTING TABLES IN CORRECT ORDER ──────────────────
+
 IF OBJECT_ID('analytics.fact_orders', 'U') IS NOT NULL DROP TABLE analytics.fact_orders;
 IF OBJECT_ID('analytics.ml_forecast_output', 'U') IS NOT NULL DROP TABLE analytics.ml_forecast_output;
 IF OBJECT_ID('analytics.dim_customer', 'U') IS NOT NULL DROP TABLE analytics.dim_customer;
@@ -128,35 +104,4 @@ FROM INFORMATION_SCHEMA.TABLES
 WHERE TABLE_SCHEMA IN ('staging', 'analytics')
   AND TABLE_TYPE = 'BASE TABLE'
 ORDER BY TABLE_SCHEMA, TABLE_NAME;
--- EXPECTED: 7 rows
---   analytics.dim_customer
---   analytics.dim_date
---   analytics.dim_product
---   analytics.dim_region
---   analytics.fact_orders
---   analytics.ml_forecast_output
---   staging.raw_orders
-GO
 
-PRINT '========================================';
-PRINT 'FILE 04 COMPLETE.';
-PRINT 'Next: run 04_etl_load.sql (File 05).';
-PRINT '========================================';
-GO
-
--- [TROUBLESHOOT]
--- ERROR 1: "There is already an object named 'dim_date' in the database"
---   → DROP order at the top of the script must run first. Re-run the
---     ENTIRE script from line 1, not just the CREATE block.
---
--- ERROR 2: "Could not drop object 'analytics.dim_xxx' because it is
---          referenced by a FOREIGN KEY constraint"
---   → fact_orders was not dropped first. Re-run from line 1.
---
--- ERROR 3: "Column 'profit_margin' in table 'fact_orders' is invalid"
---   → Computed column referenced 'sales' before 'sales' was defined.
---     Verify column order: sales and profit must be declared BEFORE
---     profit_margin. Do not reorder.
---
--- ERROR 4: "Foreign key 'FK_fact_order_date' references invalid table"
---   → dim_date does not exist yet. Run script top-to-bottom in order.
