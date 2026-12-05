@@ -1,27 +1,4 @@
--- ============================================================
--- FILE 06 of 13: 05_create_views.sql
--- DEPENDS ON: File 05 (fact_orders + dims fully populated)
--- RUN ORDER: File 6 of 13
--- ESTIMATED TIME: 2 minutes
--- PURPOSE: Build 4 analytical views (3 for Power BI + 1 for ML pipeline)
--- RE-RUN SAFE: Yes (CREATE OR ALTER on every view)
--- ============================================================
 
--- [PRE-RUN CHECKLIST]
---   [ ] fact_orders has 9994 rows
---   [ ] dim_date, dim_customer, dim_product, dim_region populated
---   [ ] You are connected to RetailDW
-
--- [TRIPLE VERIFICATION]
--- VERIFICATION 1 (Logic): vw_monthly_sales aggregates by region+category
---   per month. vw_category_profit ranks sub-categories within category.
---   vw_rep_performance groups by segment+region+state. vw_ml_feature_set
---   is monthly granularity per category — perfect input for ML.
--- VERIFICATION 2 (Syntax): CREATE OR ALTER VIEW (re-run safe). RANK() OVER
---   correctly partitioned. DATEFROMPARTS produces valid month_start_date.
---   ROUND applied to all monetary aggregates.
--- VERIFICATION 3 (Dependencies): All views reference analytics.* tables
---   built in Files 04 and 05. No circular dependencies.
 
 USE RetailDW;
 GO
@@ -51,7 +28,7 @@ JOIN analytics.dim_product p ON p.product_key = f.product_key
 GROUP BY d.[year], d.month_num, d.month_name, r.region_name, p.category;
 GO
 
--- Spot check
+
 SELECT TOP 5 * FROM analytics.vw_monthly_sales ORDER BY [year], month_num;
 GO
 
@@ -141,27 +118,4 @@ SELECT TABLE_NAME
 FROM INFORMATION_SCHEMA.VIEWS
 WHERE TABLE_SCHEMA = 'analytics'
 ORDER BY TABLE_NAME;
--- EXPECTED: 4 rows (vw_category_profit, vw_ml_feature_set, vw_monthly_sales, vw_rep_performance)
-GO
-
-PRINT '========================================';
-PRINT 'FILE 06 COMPLETE.';
-PRINT 'Next: run 06_verify_database.sql (File 07).';
-PRINT '========================================';
-GO
-
--- [TROUBLESHOOT]
--- ERROR 1: "Invalid object name 'analytics.fact_orders'"
---   → File 04 (03_create_tables.sql) did not run. Run it first.
---
--- ERROR 2: View creates successfully but returns 0 rows
---   → File 05 (04_etl_load.sql) did not populate the tables. Run it,
---     then re-run this file (CREATE OR ALTER will refresh).
---
--- ERROR 3: "Column 'month_num' is ambiguous"
---   → JOIN alias missing. Every column reference uses table aliases
---     (d., p., r., c., f.) — verify you copied the views unmodified.
---
--- ERROR 4: "Cannot use UPDATE with view because the view is not
---          updatable" — you tried to INSERT into a view
---   → Views here are READ-ONLY by design. Insert into base tables only.
+Go
