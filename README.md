@@ -161,13 +161,11 @@ This repository focuses on retail sales analytics, profitability analysis, dimen
 ![Sales Overview](screenshots/Overview.png)
 
 ### 2. Performance Analysis
-![Performance Analysis](screenshots/Performance-Analysis.png)
+![Performance Analysis](screenshots/Performance%20Analysis.png)
 
 ### 3. Sales Forecast
-![Sales Forecast](screenshots/Sales-Forecast.png)
+![Sales Forecast](screenshots/Sales%20Forecast.png)
 
 ### 4. Profit Forecast
-![Profit Forecast](screenshots/Profit-Forecast.png)
-
-
+![Profit Forecast](screenshots/Profit%20Forecast.png)
 **Author:** Swayam
