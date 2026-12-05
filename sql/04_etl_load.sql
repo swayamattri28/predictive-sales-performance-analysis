@@ -1,33 +1,9 @@
--- ============================================================
--- FILE 05 of 13: 04_etl_load.sql
--- DEPENDS ON: File 02 (schemas), File 03 (staging), File 04 (analytics tables)
--- RUN ORDER: File 5 of 13
--- ESTIMATED TIME: 5 minutes
--- PURPOSE: Transform staging.raw_orders → analytics star schema
--- RE-RUN SAFE: Yes (DELETE fact first, TRUNCATE dims)
--- ============================================================
 
--- [PRE-RUN CHECKLIST]
---   [ ] staging.raw_orders has 9994 rows
---   [ ] All 6 analytics tables exist (verify in Object Explorer)
---   [ ] All analytics tables are empty (we will populate them now)
-
--- [TRIPLE VERIFICATION]
--- VERIFICATION 1 (Logic): ETL runs in correct order: dim_date →
---   dim_region → dim_product → dim_customer → fact_orders. Surrogate
---   keys obtained via JOIN. TRY_CAST + ISNULL prevent insert failures.
---   Date conversion uses style 101 (mm/dd/yyyy) matching CSV.
--- VERIFICATION 2 (Syntax): TRY_CAST returns NULL on failure (safer than
---   CAST). FORMAT(d,'yyyyMMdd') produces 8-digit INT for date_key.
---   NOT EXISTS / EXCEPT used to dedupe before INSERT into UNIQUE columns.
--- VERIFICATION 3 (Dependencies): dim tables populated before fact.
---   dim_date built from BOTH order_date AND ship_date columns. All
---   source column names match staging DDL (File 03).
 
 USE RetailDW;
 GO
 
--- ── CLEAN SLATE ────────────────────────────────────────────
+
 DELETE FROM analytics.fact_orders;
 DBCC CHECKIDENT ('analytics.fact_orders', RESEED, 0);
 
@@ -155,7 +131,6 @@ UNION ALL SELECT 'dim_product',  COUNT(*) FROM analytics.dim_product
 UNION ALL SELECT 'dim_customer', COUNT(*) FROM analytics.dim_customer
 UNION ALL SELECT 'fact_orders',  COUNT(*) FROM analytics.fact_orders;
 
--- Quick sanity: total sales should be ~ $2.297M
 SELECT
     ROUND(SUM(sales), 2)  AS total_sales_usd,
     ROUND(SUM(profit), 2) AS total_profit_usd,
@@ -163,35 +138,4 @@ SELECT
 FROM analytics.fact_orders;
 GO
 
-PRINT '========================================';
-PRINT 'FILE 05 COMPLETE.';
-PRINT 'Next: run 05_create_views.sql (File 06).';
-PRINT '========================================';
-GO
 
--- [TROUBLESHOOT]
--- ERROR 1: "Conversion of varchar to datetime failed"
---   → Your CSV uses different date format. Run:
---     SELECT TOP 3 [Order Date] FROM staging.raw_orders;
---     If you see "1/5/2017" change CONVERT style 101 → 1.
---     If you see "2017-01-05" change CONVERT style 101 → 23.
---
--- ERROR 2: "Violation of PRIMARY KEY constraint" on fact_orders
---   → DELETE/RESEED at top did not run. Re-run the FULL script.
---
--- ERROR 3: fact_orders has 0 rows but dims are populated
---   → A JOIN failed. Diagnose with:
---     SELECT COUNT(*) FROM staging.raw_orders s
---     LEFT JOIN analytics.dim_customer c ON c.customer_id = s.[Customer ID]
---     WHERE c.customer_key IS NULL;
---     Any count > 0 = dim_customer is missing IDs. Re-run STEP 4.
---
--- ERROR 4: "The INSERT statement conflicted with the FOREIGN KEY
---          constraint FK_fact_order_date"
---   → A date in the CSV was not inserted into dim_date. This happens
---     when TRY_CONVERT returns NULL. The WHERE clause guards against
---     this — make sure you ran STEP 1 first.
---
--- ERROR 5: dim_region has 5 rows instead of 4
---   → A region value has trailing whitespace ("West " vs "West"). The
---     LTRIM(RTRIM(...)) handles this — verify it is in your script.
